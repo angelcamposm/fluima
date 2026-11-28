@@ -1,0 +1,83 @@
+{
+  "metadata": {
+    "descripcion": "Variables operativas y conductuales adicionales que condicionan la saturación y la formación de ondas stop-and-go en las autovías de Mallorca.",
+    "fecha_compilacion": "2026-11-28"
+  },
+  "variables_contexto_mallorca": {
+    "estacionalidad": {
+      "invierno_residente": {
+        "nombre": "Temporada Baja / Laboral (Invierno)",
+        "factor_demanda": 1.0,
+        "pct_conductores_foraneos_desorientados": 5,
+        "descripcion": "Predominio del 81% de tráfico residente habitual; colapso concentrado en entradas/salidas laborales y escolares."
+      },
+      "primavera_otono": {
+        "nombre": "Temporada Media (Abril–Junio / Sept–Oct)",
+        "factor_demanda": 1.12,
+        "pct_conductores_foraneos_desorientados": 18,
+        "descripcion": "Mezcla de tráfico laboral, colegios y primeros picos turísticos (TomTom registró su peor día de 2025 en abril)."
+      },
+      "verano_agosto": {
+        "nombre": "Temporada Alta (Julio–Agosto)",
+        "factor_demanda": 1.25,
+        "pct_conductores_foraneos_desorientados": 32,
+        "descripcion": "Excedente de +90.000 a +120.000 vehículos (>950k total). Mayor proporción de coches de alquiler que dudan en salidas/enlaces y cambian de carril tarde."
+      }
+    },
+    "meteorologia": {
+      "seco": {
+        "nombre": "Asfalto seco (Sol / Nublado)",
+        "factor_velocidad_libre": 1.0,
+        "factor_headway_reaccion": 1.0,
+        "descripcion": "Condición nominal de adherencia y visibilidad en la Ma-20."
+      },
+      "lluvia_palma": {
+        "nombre": "Lluvia en Palma (Firme mojado / Película deslizante)",
+        "factor_velocidad_libre": 0.85,
+        "factor_headway_reaccion": 1.28,
+        "descripcion": "Tras semanas secas, la lluvia en Mallorca reduce la adherencia, aumenta la distancia de frenado y multiplica los frenazos y alcances leves en la Vía de Cintura."
+      }
+    },
+    "vehiculos_pesados_pct": {
+      "rango": { "min": 0, "max": 30 },
+      "referencia_ma20_son_castello": 14,
+      "longitud_m": 10.5,
+      "aceleracion_max_ms2": 0.72,
+      "nota": "Camiones, autobuses y reparto industrial actúan como cuellos de botella móviles: tras un frenazo tardan más del doble en recuperar velocidad, ampliando el capacity drop."
+    },
+    "ocupacion_media_vehiculo": {
+      "actual_mallorca": 1.18,
+      "objetivo_carpooling": 1.60,
+      "unidad": "personas / vehículo",
+      "nota": "Pasar de 1,18 a 1,60 ocupantes por coche (coche compartido laboral Raiguer/Ponent/Migjorn) equivale a retirar ~26% de vehículos para mover a las mismas personas."
+    },
+    "distraccion_tiempo_reaccion_s": {
+      "atento": 0.85,
+      "promedio_actual": 1.20,
+      "distraido_movil": 1.65,
+      "nota": "Cada décima extra de retraso de reacción amplifica exponencialmente la onda de frenado (efecto acordeón)."
+    }
+  },
+  "conceptos_pedagogicos": [
+    {
+      "id": "asimetria",
+      "titulo": "Asimetría Frenado vs. Aceleración",
+      "resumen": "Un conductor frena en 1 segundo (-5 m/s²), pero tarda 6–10 segundos en volver a acelerar (+1,3 m/s²). Ese hueco de asfalto vacío que queda detrás es capacidad perdida para siempre (Capacity Drop)."
+    },
+    {
+      "id": "onda_retrograda",
+      "titulo": "Por qué el atasco viaja hacia atrás (~23 km/h)",
+      "resumen": "Aunque todos los coches avanzan hacia delante, el punto donde empieza el frenazo se desplaza en sentido contrario a ~22–24 km/h. Por eso te paras en seco en la Ma-20 cuando el coche que se coló ya está a 2 km."
+    },
+    {
+      "id": "paradoja_listillo",
+      "titulo": "La Paradoja de Colarse",
+      "resumen": "Quien apura el carril y se cuela gana ~8 segundos individuales, pero al obligar a frenar a los de detrás impone entre 35 y 60 segundos acumulados al resto del pelotón y reduce el caudal total un 10%–20%."
+    },
+    {
+      "id": "regla_5_pct",
+      "titulo": "La Regla del 5% (Stern et al., 2018)",
+      "resumen": "No hace falta convencer al 100% de Mallorca. Un 5%–10% de conductores (o flotas TIB/EMT/taxi) que mantengan un colchón suave absorben la compresión y disipan las ondas para todos."
+    }
+  ]
+}

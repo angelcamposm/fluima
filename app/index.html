@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FluiMa — Plataforma de Movilidad Inteligente y Educación Cívica · Mallorca</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="./styles.css" />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">FM</div>
+      <div>
+        <h1>FluiMa <span class="badge-pill">Mallorca · Ma-20</span></h1>
+        <p class="brand-sub">Laboratorio de fluidez viaria, física de ondas y educación cívica en Illes Balears</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" role="tablist" aria-label="Módulos de FluiMa">
+      <button class="nav-btn active" data-tab="simulador" role="tab" aria-selected="true">
+        1. Mapa Vivo &amp; Simulador Ma-20
+      </button>
+      <button class="nav-btn" data-tab="copiloto" role="tab" aria-selected="false">
+        2. Copiloto "Red del 5%"
+      </button>
+      <button class="nav-btn" data-tab="consell" role="tab" aria-selected="false">
+        3. Diagnóstico Consell &amp; Datos
+      </button>
+    </nav>
+
+    <div class="data-status" id="dataStatus" title="Estado de carga de datasets oficiales locales">
+      <span class="dot"></span> Cargando datasets...
+    </div>
+  </header>
+
+  <main class="container-fluid">
+    <!-- ===================================================== -->
+    <!-- MÓDULO 1: MAPA VIVO & SIMULADOR MA-20                 -->
+    <!-- ===================================================== -->
+    <section id="tab-simulador" class="tab-panel active">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">SIMULACIÓN FÍSICA SOBRE TRAZADO REAL · PALMA DE MALLORCA</span>
+          <h2>El Tráfico como Ente Vivo — Vía de Cintura (Ma-20) y Accesos</h2>
+          <p class="muted">
+            Cada frenazo provocado al colarse genera una onda <em>stop-and-go</em> que retrocede a ~23 km/h y destruye un <strong>10%–20% de la capacidad viaria</strong>. Experimenta con variables reales de Mallorca (estacionalidad, lluvia, camiones, ocupación y civismo) para ver cómo recuperar el flujo sin añadir asfalto.
+          </p>
+        </div>
+        <div class="preset-bar">
+          <button class="btn btn-danger" id="presetChaos" title="Hora punta laboral con alta tasa de vehículos colándose">
+            🔴 Caos Actual (08:00)
+          </button>
+          <button class="btn btn-purple" id="presetSummerRain" title="Agosto turístico + lluvia en Palma + reparto industrial">
+            🌧️ Verano + Lluvia
+          </button>
+          <button class="btn btn-warn" id="presetCivic" title="Sin obra civil: solo Efecto Cremallera + 8% conductores amortiguadores">
+            🟡 Solo Civismo (0 €)
+          </button>
+          <button class="btn btn-success" id="presetFull" title="Solución completa: Civismo + Carpooling + VSL + Ramp Metering">
+            🟢 Integral FluiMa
+          </button>
+        </div>
+      </div>
+
+      <div class="sim-layout">
+        <!-- Columna principal fluida: Mapa + KPIs + Aprendizaje + Micro-Vista -->
+        <div class="sim-stage">
+          <div class="card map-card">
+            <div class="map-toolbar">
+              <div class="map-toolbar-left">
+                <div class="scenario-pill" id="activeScenarioLabel">PN-01 · Enlace Ma-19 Aeropuerto → Ma-20</div>
+                <div class="segmented" role="group" aria-label="Estilo de mapa">
+                  <button class="seg-btn active" data-map-style="voyager">🗺️ Mapa Vial</button>
+                  <button class="seg-btn" data-map-style="satellite">🛰️ Satélite</button>
+                  <button class="seg-btn" data-map-style="dark">🌑 Noche</button>
+                </div>
+                <button class="btn btn-sm btn-outline" id="btnMapOverview">Vista completa Ma-20</button>
+              </div>
+              <div class="map-toolbar-right">
+                <button class="btn btn-sm btn-primary" id="btnToggleGmapsBar" title="Conectar Google Maps JavaScript API con capa de tráfico real en directo">
+                  🔑 Google Maps Traffic Real
+                </button>
+                <a class="btn btn-sm btn-outline" id="linkOpenGmaps" href="https://www.google.com/maps/@39.584,2.658,13z/data=!5m1!1e1" target="_blank" rel="noopener">
+                  Google Maps ↗
+                </a>
+              </div>
+            </div>
+
+            <!-- Barra opcional Google Maps API Key -->
+            <div class="gmaps-key-bar hidden" id="gmapsKeyBar">
+              <span>Conecta tu <strong>Google Maps JS API Key</strong> para superponer la simulación de FluiMa sobre <code>google.maps.TrafficLayer</code> en directo:</span>
+              <div class="gmaps-key-inputs">
+                <input type="password" id="gmapsApiKeyInput" placeholder="AIzaSy... (se guarda solo en tu navegador)" />
+                <button class="btn btn-sm btn-success" id="btnConnectGmaps">Activar Google Maps</button>
+                <button class="btn btn-sm btn-outline" id="btnBackLeaflet">Volver a Mapa Abierto</button>
+              </div>
+              <small id="gmapsFeedback" class="gmaps-feedback hidden"></small>
+              <div class="gmaps-layer-toggles hidden" id="gmapsLiveToggles">
+                <label><input type="checkbox" id="chkGoogleRealTraffic" checked /> Capa Tráfico Real Google</label>
+                <label><input type="checkbox" id="chkSimOverlayGmaps" checked /> Capa Simulada FluiMa</label>
+              </div>
+            </div>
+
+            <!-- Mapa interactivo real de Palma -->
+            <div class="map-wrapper">
+              <div id="palmaMap" class="palma-map"></div>
+              <div class="map-floating-legend">
+                <strong>Estado del flujo (escala Google Traffic)</strong>
+                <div class="traffic-scale">
+                  <span><i class="swatch sw-green"></i> &gt;65 km/h</span>
+                  <span><i class="swatch sw-amber"></i> 42–65</span>
+                  <span><i class="swatch sw-red"></i> 22–42</span>
+                  <span><i class="swatch sw-maroon"></i> Stop-and-Go</span>
+                </div>
+                <div class="traffic-scale" style="margin-top:4px;">
+                  <span><i class="swatch sw-cyan"></i> Amortiguador 5%</span>
+                  <span><i class="swatch sw-magenta"></i> Se cuela</span>
+                  <span><i class="swatch sw-blue"></i> Vehículo pesado</span>
+                </div>
+                <div class="map-quick-checks">
+                  <label><input type="checkbox" id="chkShowOverlay" checked /> Flujo simulado</label>
+                  <label><input type="checkbox" id="chkShowVehicles" checked /> Vehículos en vivo</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="canvas-footer">
+              <span id="simNarrative" class="narrative-text">Cargando simulación física sobre el trazado real de la Ma-20...</span>
+              <div class="sim-actions">
+                <button class="btn btn-sm btn-outline" id="btnInjectCutIn" title="Inyectar un vehículo que se cuela bruscamente delante del carril derecho">
+                  ⚡ Provocar "colarse"
+                </button>
+                <button class="btn btn-sm btn-outline-danger" id="btnTriggerIncident" title="Simular un golpe leve por alcance que bloquea 1 carril durante 16 segundos">
+                  🚨 Alcance leve (1 carril)
+                </button>
+                <button class="btn btn-sm btn-outline" id="btnTogglePause">⏸ Pausar</button>
+                <button class="btn btn-sm btn-outline" id="btnResetSim">↺ Reiniciar</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPIs en tiempo real (6 métricas con contexto educativo) -->
+          <div class="kpi-grid kpi-6">
+            <div class="kpi-card">
+              <span class="kpi-label">Caudal efectivo</span>
+              <strong class="kpi-value" id="kpiThroughput">—</strong>
+              <span class="kpi-sub" id="kpiCapacityDrop">Capacity drop: —</span>
+              <span class="kpi-learn">Vehículos/h que realmente cruzan el enlace sin colapsar.</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Personas movidas</span>
+              <strong class="kpi-value text-cyan" id="kpiPeople">—</strong>
+              <span class="kpi-sub" id="kpiOccupancyNote">1,18 pers/coche</span>
+              <span class="kpi-learn">Subir la ocupación mueve más gente con menos asfalto.</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Velocidad media</span>
+              <strong class="kpi-value" id="kpiAvgSpeed">—</strong>
+              <span class="kpi-sub" id="kpiVslStatus">Límite vía: 100 km/h</span>
+              <span class="kpi-learn">Una velocidad constante de 70 km/h supera a picos de 100→10.</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Paradas Stop-and-Go</span>
+              <strong class="kpi-value" id="kpiStops">—</strong>
+              <span class="kpi-sub" id="kpiCutInsSub">eventos / min en tramo</span>
+              <span class="kpi-learn">Cada parada a 0 km/h amplifica el efecto acordeón detrás.</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Longitud de cola</span>
+              <strong class="kpi-value" id="kpiQueue">—</strong>
+              <span class="kpi-sub">vehículos &lt; 25 km/h</span>
+              <span class="kpi-learn">Si la cola supera 350 m, bloquea la salida anterior de la Ma-20.</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Consumo / CO₂</span>
+              <strong class="kpi-value" id="kpiFuel">—</strong>
+              <span class="kpi-sub">vs. flujo laminar (100%)</span>
+              <span class="kpi-learn">Acelerar tras cada frenazo dispara hasta +40% las emisiones.</span>
+            </div>
+          </div>
+
+          <!-- Diagnóstico Pedagógico Dinámico ("Qué estás viendo ahora") -->
+          <div class="card learning-live-card" id="learningLiveCard">
+            <div class="learning-badge">💡 ANÁLISIS PEDAGÓGICO EN VIVO</div>
+            <div>
+              <strong id="learningLiveTitle">Observa el nacimiento de un atasco fantasma</strong>
+              <p id="learningLiveBody" class="muted-sm" style="margin-top:4px;">
+                Ajusta los parámetros del panel derecho o prueba los escenarios preconfigurados para comprender cómo cada variable afecta a la física del tráfico en Mallorca.
+              </p>
+            </div>
+          </div>
+
+          <!-- Micro-Vista Técnica desplegable (Carriles + Diagrama Espacio-Tiempo) -->
+          <details class="card micro-details">
+            <summary class="micro-summary">
+              <span>🔬 <strong>Micro-Vista Técnica del Enlace</strong> — Zoom de carriles, vehículos pesados, fusión 1-a-1 y Diagrama Espacio-Tiempo</span>
+              <span class="muted-sm">Desplegar / ocultar ▾</span>
+            </summary>
+            <div class="micro-body">
+              <p class="muted-sm" style="margin-bottom:8px;">
+                Esta vista microscópica muestra la física interna que alimenta al mapa superior: los rectángulos azules más largos son <strong>vehículos pesados</strong>, los cian son <strong>amortiguadores FluiMa</strong> y el diagrama inferior registra cada onda roja viajando hacia atrás (diagonales hacia la izquierda).
+              </p>
+              <canvas id="highwayCanvas" width="960" height="220"></canvas>
+              <div style="margin-top: 10px;">
+                <div class="canvas-header" style="margin-bottom:6px;">
+                  <strong>Diagrama Espacio-Tiempo (Ondas de Choque)</strong>
+                  <span class="muted-sm">Eje X: posición en el enlace (0–900 m) · Eje Y: evolución temporal hacia abajo</span>
+                </div>
+                <canvas id="spaceTimeCanvas" width="960" height="110"></canvas>
+              </div>
+            </div>
+          </details>
+
+          <!-- Tarjetas de Aprendizaje: Física del tráfico en 60 segundos -->
+          <div class="card learning-hub">
+            <div class="canvas-header" style="margin-bottom: 12px;">
+              <div>
+                <h3>🎓 Aprende la Física del Tráfico en 60 Segundos</h3>
+                <p class="muted-sm">Principios científicos cargados desde <code>datasets/mallorca_variables_adicionales.json</code> para entender por qué nuestra conducta al volante cambia toda la isla</p>
+              </div>
+            </div>
+            <div class="learning-grid" id="learningConceptsGrid"></div>
+          </div>
+        </div>
+
+        <!-- Panel lateral profesional de control y variables -->
+        <aside class="card controls-panel">
+          <div class="controls-header">
+            <h3>Variables del Sistema Viario</h3>
+            <span class="tag-subtle">Modelo IDM Calibrado</span>
+          </div>
+
+          <!-- Bloque 1: Contexto Real Mallorca -->
+          <div class="control-section">
+            <div class="control-section-title">1. Contexto Real de Mallorca</div>
+
+            <div class="control-group">
+              <label for="scenarioSelect">Enlace / Punto negro (dataset Ma-20)</label>
+              <select id="scenarioSelect"></select>
+              <small id="scenarioConflictHint" class="hint"></small>
+            </div>
+
+            <div class="control-group">
+              <label for="seasonSelect">Estacionalidad y tráfico foráneo</label>
+              <select id="seasonSelect">
+                <option value="invierno_residente">❄️ Invierno laboral (81% residente)</option>
+                <option value="primavera_otono">🌤️ Primavera / Otoño (+12% demanda · 18% turistas)</option>
+                <option value="verano_agosto">☀️ Verano / Agosto (+24% demanda · 32% alquiler)</option>
+              </select>
+              <small class="hint">En verano superamos en +100.000 el techo de carga; los coches de alquiler dudan más en las salidas.</small>
+            </div>
+
+            <div class="control-group">
+              <label for="weatherSelect">Meteorología / Adherencia firme</label>
+              <select id="weatherSelect">
+                <option value="seco">☀️ Asfalto seco (condición nominal)</option>
+                <option value="lluvia_palma">🌧️ Lluvia en Palma (-15% vel., +28% distancia freno)</option>
+              </select>
+              <small class="hint">Tras semanas secas, la lluvia en la Ma-20 multiplica frenazos y alcances leves.</small>
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="demandSlider">Demanda hora punta</label>
+                <strong id="demandValue">85%</strong>
+              </div>
+              <input type="range" id="demandSlider" min="45" max="100" step="5" value="85" />
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="heavySlider">Vehículos pesados / reparto</label>
+                <strong id="heavyValue">12%</strong>
+              </div>
+              <input type="range" id="heavySlider" min="0" max="30" step="2" value="12" />
+              <small class="hint">Camiones y buses (Son Castelló / Puerto) aceleran a mitad de ritmo tras frenar, agravando el tapón.</small>
+            </div>
+          </div>
+
+          <!-- Bloque 2: Factor Humano & Educación Cívica -->
+          <div class="control-section">
+            <div class="control-section-title">2. Factor Humano y Civismo</div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="cutterSlider">Conductores que se cuelan</label>
+                <strong id="cutterValue" class="text-danger">45%</strong>
+              </div>
+              <input type="range" id="cutterSlider" min="0" max="80" step="5" value="45" />
+              <small class="hint">Forzar huecos estrechos provoca frenazos bruscos que se propagan kilómetros atrás.</small>
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="reactionSlider">Tiempo reacción / Distracción móvil</label>
+                <strong id="reactionValue">1,20 s</strong>
+              </div>
+              <input type="range" id="reactionSlider" min="0.85" max="1.65" step="0.05" value="1.20" />
+              <small class="hint">0,85 s = conducción atenta · 1,65 s = distracciones/móvil (dispara el efecto acordeón).</small>
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="occupancySlider">Ocupación media (Carpooling / VAO)</label>
+                <strong id="occupancyValue" class="text-cyan">1,18 pers/coche</strong>
+              </div>
+              <input type="range" id="occupancySlider" min="1.10" max="1.80" step="0.05" value="1.18" />
+              <small class="hint">Pasar de 1,18 a 1,60 ocupantes retira un ~26% de vehículos moviendo a las mismas personas.</small>
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="pacemakerSlider">Amortiguadores FluiMa (Regla 5%)</label>
+                <strong id="pacemakerValue" class="text-cyan">0%</strong>
+              </div>
+              <input type="range" id="pacemakerSlider" min="0" max="20" step="1" value="0" />
+              <small class="hint">Stern et al. (2018): activar entre <strong>5% y 10%</strong> (ciudadanos o TIB/EMT/taxi) disipa las ondas.</small>
+            </div>
+          </div>
+
+          <!-- Bloque 3: Intervenciones ITS -->
+          <div class="control-section">
+            <div class="control-section-title">3. Intervenciones Cívicas &amp; ITS</div>
+
+            <label class="toggle-row">
+              <input type="checkbox" id="toggleZipper" />
+              <span>
+                <strong>Efecto Cremallera (1-a-1)</strong>
+                <small>Usar ambos carriles hasta el final e intercalarse (-40% a -50% cola)</small>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <input type="checkbox" id="toggleVsl" />
+              <span>
+                <strong>Velocidad Variable (VSL)</strong>
+                <small>Armoniza velocidad antes del enlace (-13% a -15% retraso, +7% caudal)</small>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <input type="checkbox" id="toggleRamp" />
+              <span>
+                <strong>Ramp Metering (Dosificación)</strong>
+                <small>Semáforo inteligente en acceso (+5% a +15% caudal en Ma-20)</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="science-box" id="scienceQuoteBox">
+            <strong>Evidencia científica aplicada:</strong>
+            <p id="scienceQuoteText">Cargando estudios desde datasets/estudios_trafico_intervenciones.json...</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- MÓDULO 2: COPILOTO CÍVICO "RED DEL 5%"                -->
+    <!-- ===================================================== -->
+    <section id="tab-copiloto" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">INNOVACIÓN SOCIAL Y ECONOMÍA CONDUCTUAL</span>
+          <h2>Copiloto Cívico "Red del 5%" — Activando al 81% Residente</h2>
+          <p class="muted">
+            En lugar de depender solo de multas o más carriles, FluiMa acompaña sin distracciones a una minoría voluntaria (y flotas TIB/EMT/taxi) para practicar <em>Jam-Absorption Driving</em> y visualiza cuántas paradas evitan a los conductores que llevan detrás.
+          </p>
+        </div>
+      </div>
+
+      <div class="copilot-grid">
+        <div class="card phone-frame">
+          <div class="phone-notch">HUD Conducción Sin Distracciones · Audio + Vista Periférica</div>
+          <div class="hud-screen" id="hudScreen">
+            <div class="hud-top">
+              <span class="hud-road" id="hudRoad">Ma-20 · Sentido Andratx</span>
+              <span class="hud-badge" id="hudModeBadge">MODO AMORTIGUADOR</span>
+            </div>
+
+            <div class="hud-speed-block">
+              <div class="hud-ring" id="hudRing">
+                <span class="hud-target-label">RITMO ÓPTIMO</span>
+                <strong id="hudTargetSpeed">68</strong>
+                <span>km/h</span>
+              </div>
+              <div class="hud-buffer">
+                <span>Colchón recomendado</span>
+                <strong id="hudBufferMeters">45 m</strong>
+                <small id="hudWaveAlert">Onda de frenado a 420 m (Enlace Ma-19)</small>
+              </div>
+            </div>
+
+            <div class="hud-voice-card" id="hudVoiceCard">
+              🔊 <em>"Suelta suavemente el acelerador. Mantén 68 km/h para absorber la cola sin llegar a parar."</em>
+            </div>
+
+            <div class="hud-impact-strip">
+              <div>
+                <strong id="hudSavedCars">14</strong>
+                <span>coches detrás evitaron parar a 0</span>
+              </div>
+              <div>
+                <strong id="hudCo2Saved">1.8 kg</strong>
+                <span>CO₂ evitado en tu estela</span>
+              </div>
+              <div>
+                <strong id="hudPoints">+120</strong>
+                <span>Puntos FluiMa</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-controls">
+            <p class="muted-sm">Compara cómo reacciona el copiloto en una situación real de la Ma-20:</p>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-success active-demo" data-hud-mode="absorber">🛡 Modo Amortiguador</button>
+              <button class="btn btn-sm btn-warn" data-hud-mode="zipper">🔀 Cremallera 1-a-1</button>
+              <button class="btn btn-sm btn-danger" data-hud-mode="aggressive">⚡ Conducción Impaciente</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="copilot-side">
+          <div class="card">
+            <h3>Efecto Multiplicador en la Ma-20 (Regla del 5%)</h3>
+            <p class="muted-sm">
+              Basado en <strong>Stern et al. (2018)</strong> sobre el volumen punta de la Vía de Cintura (~16.000 veh/h agregados sobre 160.000 veh/día):
+            </p>
+            <div class="multiplier-control" style="margin-top:12px;">
+              <div class="label-row">
+                <label for="volunteersSlider">Conductores activos en la Red FluiMa en hora punta</label>
+                <strong id="volunteersPct" class="text-cyan">6% (≈ 960 vehículos/hora)</strong>
+              </div>
+              <input type="range" id="volunteersSlider" min="1" max="15" step="1" value="6" />
+            </div>
+            <div class="kpi-grid kpi-3" style="margin-top: 12px;">
+              <div class="kpi-card mini">
+                <span class="kpi-label">Estado de onda</span>
+                <strong class="kpi-value" id="multWaveStatus">Disipada</strong>
+              </div>
+              <div class="kpi-card mini">
+                <span class="kpi-label">Ahorro combustible flota</span>
+                <strong class="kpi-value" id="multFuelSave">-28%</strong>
+              </div>
+              <div class="kpi-card mini">
+                <span class="kpi-label">Minutos ganados / trayecto</span>
+                <strong class="kpi-value" id="multTimeSave">~7 min</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Incentivos Cívicos Locales (Refuerzo positivo frente a sanción)</h3>
+            <div class="rewards-grid">
+              <div class="reward-item">
+                <strong>🅿️ SMAP / MobiPalma</strong>
+                <p>Descuentos en aparcamientos disuasorios (Son Fuster, Son Moix, Sa Riera) por mantener conducción suave sin frenazos bruscos.</p>
+              </div>
+              <div class="reward-item">
+                <strong>🚌 Flotas tractoras TIB / EMT / Taxi</strong>
+                <p>Adhesión inicial de transporte público y flotas profesionales para asegurar el umbral base del <strong>3%–5%</strong> desde el primer mes.</p>
+              </div>
+              <div class="reward-item">
+                <strong>🤝 Carpooling + Liga Comarcal</strong>
+                <p>Multiplicador de puntos al compartir coche desde Raiguer (Ma-13), Ponent (Ma-1) o Migjorn (Ma-19) hacia Palma.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Índice de Civismo Viario por Corredor (Piloto Mallorca)</h3>
+            <div id="comarcaLeaderboard" class="leaderboard"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- MÓDULO 3: PANEL CONSELL DE MALLORCA & DATASETS        -->
+    <!-- ===================================================== -->
+    <section id="tab-consell" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">DATOS OFICIALES Y SIMULACIÓN DE POLÍTICAS PÚBLICAS</span>
+          <h2>Diagnóstico Insular &amp; Centro de Decisión — Consell de Mallorca</h2>
+          <p class="muted">
+            Todos los gráficos, indicadores y tablas se alimentan dinámicamente desde los 7 datasets estructurados del repositorio <code>/datasets/</code>.
+          </p>
+        </div>
+      </div>
+
+      <div class="kpi-grid kpi-4" id="macroKpis"></div>
+
+      <div class="consell-grid">
+        <div class="card">
+          <h3>Intensidad Media Diaria (IMD) por Autovía</h3>
+          <p class="muted-sm">Fuente: <code>datasets/mallorca_autovias_imd.csv</code> (Consell de Mallorca)</p>
+          <div id="imdChart" class="bar-chart"></div>
+        </div>
+
+        <div class="card">
+          <h3>Calculadora de Impacto Anual (Base: 63 h/año TomTom 2025)</h3>
+          <p class="muted-sm">Calibrada con <code>datasets/estudios_trafico_intervenciones.json</code> y <code>mallorca_variables_adicionales.json</code></p>
+
+          <div class="policy-toggles">
+            <label class="toggle-row">
+              <input type="checkbox" id="polZipper" checked />
+              <span><strong>Zipper Merge señalizado</strong> <small>(-40% a -50% longitud de cola en enlaces)</small></span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="polVsl" checked />
+              <span><strong>VSL Dinámico Ma-20</strong> <small>(-13% a -15% retrasos, +7% caudal; supera el debate 80 vs 100 fijo)</small></span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="polRamp" />
+              <span><strong>Ramp Metering en accesos críticos</strong> <small>(-22% tiempo viaje en accesos, +5% a +15% caudal troncal)</small></span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="polCivic5" checked />
+              <span><strong>Red 5%–10% Conductores Amortiguadores + Carpooling</strong> <small>(recupera capacity drop + reduce hasta 40% picos CO₂)</small></span>
+            </label>
+          </div>
+
+          <div class="policy-results" id="policyResults"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 18px;">
+        <div class="canvas-header">
+          <div>
+            <h3>Radar de los 7 Puntos Negros de la Vía de Cintura (Ma-20)</h3>
+            <p class="muted-sm">Fuente: <code>datasets/ma20_puntos_negros.csv</code> — Pulsa "Simular enlace" para volar directamente a ese enlace en el mapa vivo</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="blackspotsTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Enlace / Tramo</th>
+                <th>Vía</th>
+                <th>Franja crítica</th>
+                <th>Patrón de conflicto cívico</th>
+                <th>Intervención recomendada</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 18px;">
+        <h3>Integración con Datos Abiertos Oficiales (Hoja de Ruta Producción)</h3>
+        <p class="muted-sm">Fuente: <code>datasets/fuentes_datos_abiertos.json</code></p>
+        <div class="sources-grid" id="openSourcesGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span><strong>FluiMa</strong> · Movilidad Inteligente y Educación Cívica en Mallorca (Illes Balears)</span>
+    <span>7 datasets locales en <code>/datasets/</code> · Motor IDM + Sugiyama (2008) + Stern et al. (2018) + OpenStreetMap</span>
+  </footer>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

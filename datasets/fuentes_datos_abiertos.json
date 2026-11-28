@@ -1,0 +1,63 @@
+{
+  "metadata": {
+    "descripcion": "Catálogo de fuentes oficiales y plataformas de datos abiertos de tráfico y movilidad utilizables para Mallorca y Baleares.",
+    "fecha_compilacion": "2026-11-28"
+  },
+  "fuentes": [
+    {
+      "id": "consell_imd",
+      "organismo": "Consell de Mallorca - Departament de Territori, Mobilitat i Infraestructures",
+      "nombre": "Mapas de Tráfico e Intensidad Media Diaria (IMD)",
+      "url": "https://www.conselldemallorca.es",
+      "tipo_datos": ["Aforos históricos", "IMD por tramos", "Estudios de capacidad viaria"],
+      "formato_acceso": "Informes descargables (PDF/Excel) y visores web",
+      "tiempo_real": false
+    },
+    {
+      "id": "consell_visicar",
+      "organismo": "Consell de Mallorca",
+      "nombre": "VISICAR - Visor de Incidencias de Carreteras",
+      "url": "https://www.conselldemallorca.es",
+      "tipo_datos": ["Cortes de tráfico", "Obras", "Incidencias en red viaria insular"],
+      "formato_acceso": "Plataforma geoespacial web/móvil",
+      "tiempo_real": true
+    },
+    {
+      "id": "idelma_ogc",
+      "organismo": "Consell de Mallorca (IDELMA)",
+      "nombre": "Infraestructura de Datos Espaciales de Mallorca",
+      "url": "https://www.idelma.cat",
+      "tipo_datos": ["Cartografía oficial de carreteras", "Capas geográficas red viaria Ma-xx"],
+      "formato_acceso": "Geoservicios estándar OGC (WMS / WFS)",
+      "tiempo_real": false
+    },
+    {
+      "id": "dgt_nap",
+      "organismo": "Dirección General de Tráfico (DGT) / Ministerio del Interior",
+      "nombre": "NAP - Punto de Acceso Nacional de Tráfico y Movilidad / DGT 3.0",
+      "url": "https://nap.dgt.es",
+      "portal_datos_abiertos": "https://datos.gob.es",
+      "tipo_datos": ["Incidencias en tiempo real", "Obras", "Restricciones", "Feeds de movilidad conectada DATEX II"],
+      "formato_acceso": "Feeds abiertos estructurados (DATEX II / XML / JSON)",
+      "tiempo_real": true
+    },
+    {
+      "id": "mobipalma",
+      "organismo": "Ajuntament de Palma",
+      "nombre": "MobiPalma",
+      "url": "https://www.mobipalma.mobi",
+      "tipo_datos": ["Estado del tráfico urbano de Palma", "Cámaras de circulación", "Aparcamientos disuasorios"],
+      "formato_acceso": "Portal web y app móvil",
+      "tiempo_real": true
+    },
+    {
+      "id": "tomtom_index",
+      "organismo": "TomTom",
+      "nombre": "TomTom Traffic Index - Palma de Mallorca",
+      "url": "https://www.tomtom.com/traffic-index/palma-de-mallorca-traffic/",
+      "tipo_datos": ["Horas perdidas anuales", "Nivel medio de congestión", "Velocidad media hora punta y autovías"],
+      "formato_acceso": "Informe anual público y dashboard web",
+      "tiempo_real": false
+    }
+  ]
+}

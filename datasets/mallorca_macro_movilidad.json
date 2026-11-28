@@ -1,0 +1,77 @@
+{
+  "metadata": {
+    "region": "Mallorca / Illes Balears (España)",
+    "ambito": "Movilidad interurbana, parque móvil y congestión metropolitana de Palma",
+    "fecha_compilacion": "2026-11-28",
+    "fuentes": [
+      "Consell de Mallorca (Estudio de Capacidad de Carga y Departamento de Carreteras)",
+      "Dirección General de Tráfico (DGT) - Anuarios estadísticos",
+      "IBESTAT - Institut d'Estadística de les Illes Balears",
+      "ANFAC - Informe anual de antigüedad del parque móvil",
+      "TomTom Traffic Index (Ediciones 2024 y 2025 - Palma de Mallorca)"
+    ]
+  },
+  "parque_movil_baleares": {
+    "indice_motorizacion_por_1000_hab": {
+      "min": 900,
+      "max": 980,
+      "unidad": "vehículos / 1.000 habitantes",
+      "nota": "Baleares lidera históricamente la tasa de motorización en España (~1 vehículo por residente)."
+    },
+    "total_vehiculos_baleares": {
+      "valor_minimo": 1200000,
+      "unidad": "vehículos",
+      "incluye": ["turismos", "furgonetas", "motocicletas", "vehículos industriales"]
+    },
+    "antiguedad_media_turismos_anios": {
+      "valor": 14.3,
+      "unidad": "años",
+      "fuente": "ANFAC"
+    }
+  },
+  "capacidad_de_carga_mallorca": {
+    "techo_optimo_vehiculos_simultaneos": {
+      "min": 834000,
+      "max": 863000,
+      "unidad": "vehículos"
+    },
+    "pico_verano_agosto_vehiculos": {
+      "valor_minimo": 950000,
+      "unidad": "vehículos"
+    },
+    "excedente_vehiculos_punta": {
+      "min": 90000,
+      "max": 120000,
+      "unidad": "vehículos"
+    },
+    "distribucion_demanda_intermunicipal": {
+      "residentes_pct": 81,
+      "no_residentes_y_otros_pct": 19,
+      "nota": "El colapso diario en horas punta es estructural y se mantiene durante todo el año."
+    }
+  },
+  "tomtom_traffic_index_palma": {
+    "2024": {
+      "horas_perdidas_hora_punta_anio": 49,
+      "ranking_espana_tiempo_perdido": 6,
+      "nivel_congestion_medio_pct": 35.6
+    },
+    "2025": {
+      "horas_perdidas_hora_punta_anio": 63,
+      "variacion_horas_vs_2024": 14,
+      "nivel_congestion_medio_pct": 37.1,
+      "variacion_congestion_pp_vs_2024": 1.5,
+      "tiempo_medio_10km_segundos": 1150,
+      "tiempo_medio_10km_texto": "19 min 10 s",
+      "tiempo_hora_punta_10km_minimo_minutos": 22,
+      "velocidad_media_hora_punta_kmh": 26.6,
+      "velocidad_media_vias_rapidas_kmh": 67.0,
+      "dia_mas_critico": {
+        "fecha": "2025-04-14",
+        "congestion_media_pct": 66,
+        "pico_congestion_pct": 116,
+        "hora_pico": "15:00"
+      }
+    }
+  }
+}

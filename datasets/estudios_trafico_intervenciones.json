@@ -1,0 +1,107 @@
+{
+  "metadata": {
+    "proposito": "Parámetros científicos y empíricos de física del tráfico e intervenciones de gestión para calibrar simulaciones y recomendaciones en Mallorca.",
+    "fecha_compilacion": "2026-11-28"
+  },
+  "fenomenos_fisica_trafico": [
+    {
+      "id": "sugiyama_2008",
+      "titulo": "Traffic jams without bottlenecks (Atascos fantasma)",
+      "autores": "Yuki Sugiyama et al.",
+      "anio": 2008,
+      "institucion_publicacion": "Universidad de Nagoya / New Journal of Physics",
+      "configuracion_experimento": {
+        "vehiculos": 22,
+        "longitud_circuito_m": 230,
+        "velocidad_objetivo_kmh": 30
+      },
+      "hallazgo_clave": "Superada una densidad crítica, pequeñas imperfecciones humanas (microfrenazos) desencadenan espontáneamente un atasco total sin ningún obstáculo físico.",
+      "relevancia_mallorca": "Explica por qué la Ma-20 se colapsa a diario sin que existan accidentes ni obras."
+    },
+    {
+      "id": "capacity_drop_waves",
+      "titulo": "Capacity Drop y propagación de ondas Stop-and-Go por cambios bruscos de carril",
+      "autores": "Cassidy, Mauch, Knoop y estudios empíricos UPC (B-23 Barcelona)",
+      "anio": "2001-2023",
+      "parametros_fisicos": {
+        "caida_capacidad_tipica_pct": { "min": 10, "max": 20 },
+        "caida_capacidad_rango_empirico_pct": { "min": 3, "max": 30 },
+        "velocidad_onda_retroceso_kmh": { "min": 22, "max": 24 }
+      },
+      "mecanismo": "Al colarse un vehículo en un hueco estrecho, el vehículo trasero frena bruscamente (alta deceleración) pero tarda en acelerar de nuevo (aceleración acotada), generando un vacío desperdiciado y una onda de frenado que retrocede a ~23 km/h.",
+      "relevancia_mallorca": "Cuantifica el coste directo de la falta de civismo en incorporaciones: colarse reduce entre un 10% y un 20% los coches/hora que caben en la autovía."
+    },
+    {
+      "id": "stern_2018",
+      "titulo": "Dissipation of stop-and-go waves via control of autonomous vehicles (Regla del 5%)",
+      "autores": "Raphael E. Stern, Shumo Cui, Maria Laura Delle Monache, Daniel B. Work et al.",
+      "anio": 2018,
+      "institucion_publicacion": "Transportation Research Part C: Emerging Technologies",
+      "parametros_fisicos": {
+        "porcentaje_vehiculos_pacificadores_pct": 5,
+        "reduccion_consumo_combustible_hasta_pct": 40,
+        "disipacion_ondas_stop_and_go": true
+      },
+      "hallazgo_clave": "Un único vehículo (~5% de la flota) manteniendo velocidad amortiguada (controlador FollowerStopper) disipa las ondas de atasco de toda la fila humana.",
+      "relevancia_mallorca": "Demuestra que no hace falta convencer al 100% de los conductores: activar a un 5%-10% de 'conductores amortiguadores' (ciudadanos o flotas públicas) estabiliza toda la Ma-20."
+    },
+    {
+      "id": "jam_absorption_bilateral",
+      "titulo": "Jam-Absorption Driving (Slow-In, Fast-Out) y Control Bilateral",
+      "autores": "Ryosuke Nishi, Katsuhiro Nishinari (2013-2015) / Berthold Horn (MIT)",
+      "anio": "2013-2015",
+      "mecanismo": "Decelerar suavemente con antelación ante una cola crea un colchón frontal que absorbe la compresión e impide que los coches posteriores lleguen a detenerse por completo.",
+      "relevancia_mallorca": "Base pedagógica y algorítmica para asistentes de conducción cívica en horas punta."
+    }
+  ],
+  "intervenciones_recomendadas": [
+    {
+      "id": "zipper_merge",
+      "nombre": "Efecto Cremallera (Zipper Merge / Fusión tardía ordenada)",
+      "tipo": "Educación cívica + Señalización dinámica",
+      "impacto_medido": {
+        "reduccion_longitud_cola_pct": { "min": 40, "max": 50 },
+        "reduccion_agresividad_y_diferencial_velocidad": "Alta"
+      },
+      "fuentes": ["MnDOT (Minnesota DOT)", "NCDOT (North Carolina DOT)"],
+      "aplicacion_mallorca": "Enlaces Ma-19→Ma-20, Ma-13→Ma-20 y obras recurrentes; elimina el incentivo y el conflicto social de 'colarse'."
+    },
+    {
+      "id": "vsl",
+      "nombre": "Límites de Velocidad Variables (VSL)",
+      "tipo": "Infraestructura inteligente (ITS)",
+      "impacto_medido": {
+        "reduccion_retraso_medio_pct": { "min": 13, "max": 15 },
+        "reduccion_tiempo_viaje_flujo_inestable_hasta_pct": 50,
+        "aumento_caudal_efectivo_pct": 7
+      },
+      "fuentes": ["FHWA / US DOT", "Estudios europeos de control predictivo"],
+      "aplicacion_mallorca": "Supera el debate binario '80 vs 100 km/h fijos' en la Ma-20 aplicando armonización dinámica solo cuando la densidad se acerca al umbral crítico."
+    },
+    {
+      "id": "ramp_metering",
+      "nombre": "Dosificación de Accesos (Ramp Metering)",
+      "tipo": "Infraestructura inteligente (ITS)",
+      "impacto_medido": {
+        "reduccion_tiempo_viaje_pct": 22,
+        "aumento_caudal_troncal_pct": { "min": 5, "max": 15 },
+        "aumento_velocidad_media_pct": { "min": 10, "max": 25 },
+        "perdida_caudal_si_se_desactiva_pct": 14
+      },
+      "fuentes": ["Twin Cities Ramp Metering Study", "Algoritmos coordinados HERO (FHWA)"],
+      "aplicacion_mallorca": "Semáforos de ciclo rápido en incorporaciones críticas (Son Castelló Ma-11, Ma-19, Ma-13) para evitar rupturas del flujo troncal."
+    },
+    {
+      "id": "civic_pacemakers",
+      "nombre": "Red de Conductores Amortiguadores (Regla del 5%-10%)",
+      "tipo": "Innovación social + App / Gamificación cívica",
+      "impacto_medido": {
+        "masa_critica_flota_pct": { "min": 5, "max": 10 },
+        "reduccion_consumo_y_emisiones_hasta_pct": 40,
+        "recuperacion_capacity_drop_pct": { "min": 8, "max": 15 }
+      },
+      "fuentes": ["Stern et al. (2018)", "Nishi & Nishinari (Jam-Absorption)"],
+      "aplicacion_mallorca": "App/copiloto cívico + flotas TIB/EMT/taxis/reparto actuando como marcapasos suaves en la Ma-20 en horas punta."
+    }
+  ]
+}
