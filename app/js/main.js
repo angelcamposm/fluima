@@ -15,6 +15,17 @@ function switchTab(tabName) {
   });
 }
 
+// Mapa de equivalencia entre los 7 puntos negros macro (CSV) y los 11 enlaces reales OSM
+const BLACKSPOT_TO_ENLACE = {
+  'PN-01': 'EX-00',
+  'PN-02': 'EX-03',
+  'PN-03': 'EX-10',
+  'PN-04': 'EX-04',
+  'PN-05': 'EX-06',
+  'PN-06': 'EX-07',
+  'PN-07': 'EX-01',
+};
+
 async function bootstrap() {
   const statusEl = document.getElementById('dataStatus');
 
@@ -25,15 +36,18 @@ async function bootstrap() {
   let datasets;
   try {
     datasets = await loadAllDatasets();
+    const enlaces = datasets.enlacesReales?.enlaces || [];
     statusEl.classList.add('ok');
-    statusEl.innerHTML = `<span class="dot"></span> 7/7 datasets activos (${datasets.autovias.length} vías · ${datasets.puntosNegros.length} enlaces · GeoJSON real)`;
+    statusEl.innerHTML = `<span class="dot"></span> 8/8 datasets activos (11,27 km Ma-20 · ${enlaces.length} salidas/entradas reales)`;
   } catch (err) {
     statusEl.innerHTML = `<span class="dot"></span> Error cargando datasets (usa server.mjs)`;
     console.error(err);
     return;
   }
 
-  // Renderizar tarjetas educativas de física del tráfico desde mallorca_variables_adicionales.json
+  const enlaces = datasets.enlacesReales.enlaces;
+
+  // Renderizar tarjetas educativas de física del tráfico
   const conceptsGrid = document.getElementById('learningConceptsGrid');
   conceptsGrid.innerHTML = datasets.variablesExtra.conceptos_pedagogicos
     .map(
@@ -47,14 +61,17 @@ async function bootstrap() {
     )
     .join('');
 
-  // Poblar selector de escenarios desde ma20_puntos_negros.csv
+  // Poblar selector con TODAS las 11 salidas y entradas reales de la Ma-20 (incl. Ocimax, Ctra. Sóller, Son Espases, etc.)
   const scenarioSelect = document.getElementById('scenarioSelect');
   const scenarioConflictHint = document.getElementById('scenarioConflictHint');
   const activeScenarioLabel = document.getElementById('activeScenarioLabel');
   const linkOpenGmaps = document.getElementById('linkOpenGmaps');
 
-  scenarioSelect.innerHTML = datasets.puntosNegros
-    .map((p) => `<option value="${p.id}">${p.id} · ${p.nombre_enlace} (${p.via_conectada})</option>`)
+  scenarioSelect.innerHTML = enlaces
+    .map(
+      (e) =>
+        `<option value="${e.id}">${e.salida} · ${e.nombre} (PK ${(e.salida_pk_m / 1000).toFixed(2)} km)</option>`
+    )
     .join('');
 
   // Referencias controles
@@ -94,61 +111,61 @@ async function bootstrap() {
   const kpiQueue = document.getElementById('kpiQueue');
   const kpiFuel = document.getElementById('kpiFuel');
 
-  // Inicializar Mapa Real de Palma
-  const trafficMap = new PalmaTrafficMap('palmaMap', datasets, (clickedPoint) => {
-    selectScenario(clickedPoint.id, false);
+  // Inicializar Mapa Real de Palma con 72 segmentos Ma-20 + 11 salidas/entradas reales
+  const trafficMap = new PalmaTrafficMap('palmaMap', datasets, (clickedEnlace) => {
+    selectEnlace(clickedEnlace.id, false);
   });
 
   function updateLiveLearningPanel(m) {
+    const focusName = trafficMap.activeEnlace?.corto || 'Ma-20';
     if (m.incidentActive) {
-      learningLiveTitle.textContent = `🚨 Alcance leve activo (${m.incidentRemainingSec}s): un despiste bloquea toda la Vía de Cintura`;
+      learningLiveTitle.textContent = `🚨 Alcance leve activo junto a ${focusName} (${m.incidentRemainingSec}s)`;
       learningLiveBody.textContent =
-        'En la Ma-20, la distancia de seguridad insuficiente y el uso del móvil provocan golpes por alcance a diario. Al cerrarse un carril, el flujo cae en picado y la onda roja retrocede a ~23 km/h.';
+        'Al quedar bloqueado el carril derecho, los vehículos que quieren salir o continuar trenzan hacia el carril central, generando un tapón que retrocede a ~23 km/h.';
       return;
     }
 
     if (weatherSelect.value === 'lluvia_palma' && m.avgSpeedKmh < 55) {
-      learningLiveTitle.textContent = '🌧️ Efecto "Lluvia en Palma" sobre el asfalto de la Ma-20';
+      learningLiveTitle.textContent = '🌧️ Efecto "Lluvia en Palma" en los 11,27 km de la Ma-20';
       learningLiveBody.textContent =
-        'Con firme mojado, la distancia de seguridad crece un +28% y la velocidad libre cae un 15%. Sin VSL ni conducción amortiguadora, el umbral de colapso se alcanza mucho antes que en un día seco.';
+        'Con firme mojado, la distancia de seguridad crece un +28% y la velocidad libre cae un 15%. Las colas en las salidas de Ocimax, Ctra. de Sóller y Son Espases desbordan mucho antes sobre la troncal.';
       return;
     }
 
-    if (Number(pacemakerSlider.value) >= 5 && toggleZipper.checked && m.stopsPerMin <= 10) {
-      learningLiveTitle.textContent = `🟢 Regla del 5% en acción (${pacemakerSlider.value}% amortiguadores + Cremallera 1-a-1)`;
+    if (Number(pacemakerSlider.value) >= 5 && toggleZipper.checked && m.stopsPerMin <= 12) {
+      learningLiveTitle.textContent = `🟢 Regla del 5% activa (${pacemakerSlider.value}% amortiguadores + Cremallera 1-a-1)`;
       learningLiveBody.textContent =
-        `Sin construir un solo metro de asfalto nuevo, los vehículos cian suavizan la velocidad antes de llegar a la cola y absorben la compresión (Stern et al., 2018), recuperando caudal y reduciendo el consumo a ${m.fuelRelativePct}%.`;
+        `Sin construir asfalto nuevo, los vehículos cian suavizan la velocidad y facilitan las entradas/salidas en ${focusName}, reduciendo las paradas en seco y bajando el consumo a ${m.fuelRelativePct}%.`;
       return;
     }
 
     if (Number(occupancySlider.value) >= 1.45) {
       learningLiveTitle.textContent = `🤝 Impacto del Carpooling (${Number(occupancySlider.value).toFixed(2)} personas/vehículo)`;
       learningLiveBody.textContent =
-        `Mover ${m.peopleMovedH.toLocaleString('es-ES')} personas/hora con mayor ocupación reduce directamente los vehículos necesarios en la Ma-20, aliviando el techo de carga insular (~850.000 vehículos).`;
+        `Mover ${m.peopleMovedH.toLocaleString('es-ES')} personas/hora con mayor ocupación alivia simultáneamente los 11 enlaces de la Vía de Cintura.`;
       return;
     }
 
     if (m.stopsPerMin > 14 || m.capacityDropPct >= 16) {
-      learningLiveTitle.textContent = `🔴 Paradoja de colarse: estás perdiendo un -${m.capacityDropPct}% de capacidad real`;
+      learningLiveTitle.textContent = `🔴 Colarse en las salidas (${focusName}): -${m.capacityDropPct}% de capacidad perdida`;
       learningLiveBody.textContent =
-        'Cada vehículo que fuerza un hueco estrecho obliga a frenar en seco al de atrás (asimetría frenado rápido vs. aceleración lenta). Si además hay vehículos pesados (' +
-        heavySlider.value +
-        '%), tardan el doble en recuperar velocidad y el tapón se cronifica.';
+        `En el modelo de 3 carriles, los conductores impacientes apuran el carril central hasta 150 m antes de ${focusName} para colarse en la cola del carril derecho, bloqueando ambos carriles y disparando ondas stop-and-go.`;
       return;
     }
 
-    learningLiveTitle.textContent = '🟡 Flujo denso cerca del umbral crítico de Sugiyama (2008)';
+    learningLiveTitle.textContent = `🟡 Simulación 1:1 de los 11,27 km de la Ma-20 (${m.vehicleCount} vehículos en red)`;
     learningLiveBody.textContent =
-      'La autovía circula al límite de estabilidad. Prueba a pulsar "⚡ Provocar colarse" o activar "🌧️ Lluvia en Palma" para ver lo rápido que se rompe el equilibrio, y luego sube los amortiguadores al 8% para estabilizarlo.';
+      'Haz clic en cualquier salida del mapa (como S-5B Ocimax, S-5A Ctra. Sóller o S-3B Ma-13 Inca) para hacer zoom sobre sus ramales reales de entrada/salida y ver su micro-vista de 3 carriles debajo.';
   }
 
   const sim = new Ma20TrafficSimulator(
     document.getElementById('highwayCanvas'),
     document.getElementById('spaceTimeCanvas'),
+    datasets.enlacesReales,
     (m) => {
       kpiThroughput.textContent = `${m.throughputVehH.toLocaleString('es-ES')} veh/h`;
       kpiCapacityDrop.textContent = `Capacity drop: -${m.capacityDropPct}%`;
-      kpiCapacityDrop.className = `kpi-sub ${m.capacityDropPct > 15 ? 'text-danger' : m.capacityDropPct > 8 ? 'text-amber' : 'text-green'}`;
+      kpiCapacityDrop.className = `kpi-sub ${m.capacityDropPct > 18 ? 'text-danger' : m.capacityDropPct > 9 ? 'text-amber' : 'text-green'}`;
 
       kpiPeople.textContent = `${m.peopleMovedH.toLocaleString('es-ES')} /h`;
       kpiOccupancyNote.textContent = `${Number(occupancySlider.value).toFixed(2).replace('.', ',')} pers/coche`;
@@ -160,31 +177,29 @@ async function bootstrap() {
         : `Límite vía: ${m.vslKmh} km/h`;
 
       kpiStops.textContent = `${m.stopsPerMin}`;
-      kpiStops.className = `kpi-value ${m.stopsPerMin > 18 ? 'text-danger' : m.stopsPerMin > 6 ? 'text-amber' : 'text-green'}`;
+      kpiStops.className = `kpi-value ${m.stopsPerMin > 16 ? 'text-danger' : m.stopsPerMin > 7 ? 'text-amber' : 'text-green'}`;
       kpiCutInsSub.textContent = `${m.cutInsPerMin} cortes bruscos / min`;
 
       kpiQueue.textContent = `${m.queueMeters} m`;
       kpiFuel.textContent = `${m.fuelRelativePct}%`;
       kpiFuel.className = `kpi-value ${m.fuelRelativePct > 125 ? 'text-danger' : m.fuelRelativePct > 110 ? 'text-amber' : 'text-green'}`;
 
+      const focusShort = trafficMap.activeEnlace?.corto || 'Ma-20';
       if (m.incidentActive) {
-        simNarrative.textContent = `🚨 Alcance leve en carril derecho (${m.incidentRemainingSec}s restantes): retención propagándose hacia atrás sobre la Ma-20.`;
+        simNarrative.textContent = `🚨 Alcance leve en carril derecho junto a ${focusShort} (${m.incidentRemainingSec}s restantes): retención propagándose hacia atrás.`;
       } else if (m.stopsPerMin > 15) {
-        simNarrative.textContent =
-          '🔴 Ondas stop-and-go activas: colarse y frenazos encadenados tiñen la Ma-20 de rojo/burdeos y empujan la cola hacia los accesos.';
-      } else if (m.avgSpeedKmh >= 60 && m.stopsPerMin <= 7) {
-        simNarrative.textContent =
-          '🟢 Circunvalación fluida: amortiguadores cian + fusión ordenada absorben las perturbaciones sin paradas en seco.';
+        simNarrative.textContent = `🔴 Ondas stop-and-go activas en los 3 carriles (${m.vehicleCount} vehículos simulados): colarse en salidas como Ocimax/Sóller bloquea el carril central.`;
+      } else if (m.avgSpeedKmh >= 60 && m.stopsPerMin <= 8) {
+        simNarrative.textContent = `🟢 Circunvalación fluida (${m.vehicleCount} vehículos en 11,27 km): amortiguadores cian + preparación temprana de salidas estabilizan el flujo.`;
       } else {
-        simNarrative.textContent =
-          '🟡 Tráfico denso en transición sobre Palma: activa el 5%–10% de amortiguadores o Efecto Cremallera para evitar el colapso.';
+        simNarrative.textContent = `🟡 Tráfico denso en transición (${m.vehicleCount} vehículos en 11,27 km): enfocado en ${focusShort}.`;
       }
 
       updateLiveLearningPanel(m);
     }
   );
 
-  // Sincronizar mapa real con el motor físico
+  // Sincronización fluida de segmentos, ramales y vehículos sobre el mapa real
   setInterval(() => {
     if (!sim.paused && trafficMap) {
       trafficMap.updateFromSimulation(sim);
@@ -229,26 +244,22 @@ async function bootstrap() {
     updateScienceQuote();
   }
 
-  function selectScenario(pointId, flyMap = true) {
-    const point =
-      datasets.puntosNegros.find((p) => p.id === pointId) ||
-      datasets.puntosNegros[0];
-    scenarioSelect.value = point.id;
-    activeScenarioLabel.textContent = `${point.id} · ${point.nombre_enlace} (${point.via_conectada})`;
-    scenarioConflictHint.textContent = `Conflicto típico: ${point.patron_conflicto_civico}`;
-    linkOpenGmaps.href = `https://www.google.com/maps/@${point.lat_aprox},${point.lon_aprox},15z/data=!5m1!1e1`;
+  function selectEnlace(enlaceId, flyMap = true) {
+    const enl = enlaces.find((e) => e.id === enlaceId) || enlaces[0];
+    scenarioSelect.value = enl.id;
+    activeScenarioLabel.textContent = `${enl.salida} · ${enl.nombre} (PK ${(enl.salida_pk_m / 1000).toFixed(2)} km)`;
+    scenarioConflictHint.textContent = enl.conflicto;
+    linkOpenGmaps.href = `https://www.google.com/maps/@${enl.salida_lat},${enl.salida_lon},16z/data=!5m1!1e1`;
 
-    if (point.severidad === 'Critica') demandSlider.value = 90;
-    else if (point.severidad === 'Muy alta') demandSlider.value = 82;
-    else demandSlider.value = 75;
+    if (enl.severidad === 'Critica') demandSlider.value = 90;
+    else if (enl.severidad === 'Muy alta') demandSlider.value = 84;
+    else demandSlider.value = 78;
 
-    // Son Castelló (PN-04) tiene más tráfico industrial pesado
-    if (point.id === 'PN-04') heavySlider.value = 22;
-    else if (point.id === 'PN-01') heavySlider.value = 14;
-    else heavySlider.value = 10;
+    heavySlider.value = enl.heavy_share_pct ?? 14;
 
+    sim.setFocusEnlace(enl.id);
     syncSimFromControls();
-    if (trafficMap) trafficMap.focusBlackspot(point, flyMap);
+    if (trafficMap) trafficMap.focusEnlace(enl, flyMap);
   }
 
   // Conector Google Maps Nativo + TrafficLayer
@@ -268,7 +279,6 @@ async function bootstrap() {
     gmapsFeedback.className = `gmaps-feedback ${type}`.trim();
   }
 
-  // Controles de estilo del mapa (si está en modo Google Maps, vuelve limpiamente a Leaflet)
   document.querySelectorAll('[data-map-style]').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeLeafletStyle = btn.dataset.mapStyle;
@@ -290,6 +300,10 @@ async function bootstrap() {
 
   document.getElementById('chkShowOverlay').addEventListener('change', (e) => {
     trafficMap.setSimulatedOverlayVisible(e.target.checked);
+  });
+
+  document.getElementById('chkShowRamps').addEventListener('change', (e) => {
+    trafficMap.setRampsVisible(e.target.checked);
   });
 
   document.getElementById('chkShowVehicles').addEventListener('change', (e) => {
@@ -351,7 +365,7 @@ async function bootstrap() {
   });
 
   // Listeners variables
-  scenarioSelect.addEventListener('change', () => selectScenario(scenarioSelect.value, true));
+  scenarioSelect.addEventListener('change', () => selectEnlace(scenarioSelect.value, true));
   [
     seasonSelect,
     weatherSelect,
@@ -370,9 +384,9 @@ async function bootstrap() {
   document.getElementById('presetChaos').addEventListener('click', () => {
     seasonSelect.value = 'invierno_residente';
     weatherSelect.value = 'seco';
-    demandSlider.value = 88;
-    heavySlider.value = 14;
-    cutterSlider.value = 50;
+    demandSlider.value = 90;
+    heavySlider.value = 15;
+    cutterSlider.value = 55;
     reactionSlider.value = 1.35;
     occupancySlider.value = 1.18;
     pacemakerSlider.value = 0;
@@ -402,8 +416,8 @@ async function bootstrap() {
   document.getElementById('presetCivic').addEventListener('click', () => {
     seasonSelect.value = 'invierno_residente';
     weatherSelect.value = 'seco';
-    demandSlider.value = 88;
-    heavySlider.value = 14;
+    demandSlider.value = 90;
+    heavySlider.value = 15;
     cutterSlider.value = 5;
     reactionSlider.value = 1.0;
     occupancySlider.value = 1.30;
@@ -418,8 +432,8 @@ async function bootstrap() {
   document.getElementById('presetFull').addEventListener('click', () => {
     seasonSelect.value = 'invierno_residente';
     weatherSelect.value = 'seco';
-    demandSlider.value = 88;
-    heavySlider.value = 14;
+    demandSlider.value = 90;
+    heavySlider.value = 15;
     cutterSlider.value = 5;
     reactionSlider.value = 0.95;
     occupancySlider.value = 1.55;
@@ -436,7 +450,7 @@ async function bootstrap() {
   });
 
   document.getElementById('btnTriggerIncident').addEventListener('click', () => {
-    sim.triggerMinorIncident(16);
+    sim.triggerMinorIncident(18);
   });
 
   const btnPause = document.getElementById('btnTogglePause');
@@ -449,16 +463,16 @@ async function bootstrap() {
     sim.reset();
   });
 
-  // Inicializar todo
-  selectScenario('PN-01', false);
+  // Inicializar enfocado en Salida 5B Ocimax (sin hacer zoom brusco inicial para ver toda la Ma-20)
+  selectEnlace('EX-05', false);
   sim.start();
   initCopilotDemo();
   initConsellDashboard(datasets, (blackspot) => {
     switchTab('simulador');
     setTimeout(() => {
       if (trafficMap.lMap) trafficMap.lMap.invalidateSize();
-      selectScenario(blackspot.id, true);
-      sim.reset();
+      const targetId = BLACKSPOT_TO_ENLACE[blackspot.id] || 'EX-00';
+      selectEnlace(targetId, true);
     }, 80);
   });
 }

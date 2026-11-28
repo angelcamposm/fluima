@@ -60,7 +60,7 @@ async function fetchCsv(path) {
 }
 
 export async function loadAllDatasets() {
-  const [macro, autovias, puntosNegros, estudios, fuentes, geometria, variablesExtra] = await Promise.all([
+  const [macro, autovias, puntosNegros, estudios, fuentes, geometria, variablesExtra, enlacesReales] = await Promise.all([
     fetchJson('../datasets/mallorca_macro_movilidad.json'),
     fetchCsv('../datasets/mallorca_autovias_imd.csv'),
     fetchCsv('../datasets/ma20_puntos_negros.csv'),
@@ -68,6 +68,7 @@ export async function loadAllDatasets() {
     fetchJson('../datasets/fuentes_datos_abiertos.json'),
     fetchJson('../datasets/ma20_geometria_real.geojson'),
     fetchJson('../datasets/mallorca_variables_adicionales.json'),
+    fetchJson('../datasets/ma20_enlaces_salidas_reales.json'),
   ]);
 
   return {
@@ -87,5 +88,6 @@ export async function loadAllDatasets() {
     fuentes,
     geometria,
     variablesExtra,
+    enlacesReales,
   };
 }
