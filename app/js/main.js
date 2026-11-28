@@ -4,6 +4,8 @@ import { PalmaTrafficMap } from './trafficMap.js';
 import { initCopilotDemo } from './copilotDemo.js';
 import { initConsellDashboard } from './dashboard.js';
 
+let activeMapRef = null;
+
 function switchTab(tabName) {
   document.querySelectorAll('.nav-btn').forEach((btn) => {
     const active = btn.dataset.tab === tabName;
@@ -13,6 +15,9 @@ function switchTab(tabName) {
   document.querySelectorAll('.tab-panel').forEach((panel) => {
     panel.classList.toggle('active', panel.id === `tab-${tabName}`);
   });
+  if (tabName === 'simulador' && activeMapRef?.lMap) {
+    setTimeout(() => activeMapRef.lMap.invalidateSize(), 60);
+  }
 }
 
 // Mapa de equivalencia entre los 7 puntos negros macro (CSV) y los 11 enlaces reales OSM
@@ -115,6 +120,7 @@ async function bootstrap() {
   const trafficMap = new PalmaTrafficMap('palmaMap', datasets, (clickedEnlace) => {
     selectEnlace(clickedEnlace.id, false);
   });
+  activeMapRef = trafficMap;
 
   function updateLiveLearningPanel(m) {
     const focusName = trafficMap.activeEnlace?.corto || 'Ma-20';

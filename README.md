@@ -1,6 +1,9 @@
 # FluiMa — Fluidez Cívica e Inteligente para las Autovías de Mallorca
 
-> **Repositorio oficial de entrega · Promptatón Antigravity (Mallorca)**
+> **Entrega oficial · Promptatón Antigravity (Mallorca)**  
+> 🚀 **Demo interactiva en vivo:** [https://angelcamposm.github.io/fluima/](https://angelcamposm.github.io/fluima/)
+
+![FluiMa — Mapa Vivo y Simulador 1:1 de la Ma-20 en Palma de Mallorca](./docs/screenshot-ma20.png)
 
 ---
 
@@ -45,6 +48,14 @@ Sin construir un solo metro de asfalto adicional en una isla con límites territ
 - **Capacidad viaria y longitud de colas:** recupera entre un **10% y un 20% de caudal efectivo** perdido por *capacity drop* (equivalente a un carril virtual en hora punta) y acorta entre un **40% y un 50%** la longitud física de las colas en incorporaciones (estudios MnDOT/NCDOT), evitando que la cola de `Ocimax` o `Ctra. de Sóller` bloquee salidas previas.
 - **Dinero y emisiones (CO₂):** disipar las ondas *stop-and-go* reduce los picos de consumo de combustible y emisiones hasta en un **25%–40%** en tramos congestionados (Stern et al., 2018), ahorrando combustible diario y desgaste mecánico a los residentes (parque móvil balear de **14,3 años** de antigüedad media).
 - **Ocupación y comodidad:** elevar la ocupación media de **1,18 a 1,55 personas/coche** (*carpooling* laboral incentivado) retira en torno a un **24% de vehículos** moviendo a las mismas personas/hora, reduciendo además el estrés y los alcances leves por frenazos bruscos.
+
+#### Ejemplo concreto — El trayecto diario de Marta (`Marratxí → Ma-13 → Ma-20 → Son Castelló / Ocimax`)
+| Dimensión | Situación actual (Caos 08:00) | Con FluiMa (Civismo 5%–10% + Cremallera + VSL) | Mejora estimada |
+|---|---|---|---|
+| **Tiempo perdido en hora punta** | ~63 h/año (TomTom 2025) | ~35–43 h/año | **-20 a -28 h/año** (~5–10 min/trayecto) |
+| **Capacidad efectiva de la Ma-20** | Pérdida del 15%–20% (*capacity drop*) | Flujo estabilizado | **+10% a +20% caudal** (1 carril virtual sin asfalto) |
+| **Cola en Salida 5A Sóller / 5B Ocimax** | Desborda sobre el carril central | Fusión ordenada 1-a-1 | **-40% a -50% longitud física de cola** |
+| **Consumo / CO₂ en congestión** | Picos continuos arranque/parada | Velocidad armonizada | **-25% a -40% picos de consumo/CO₂** (Stern et al.) |
 
 ---
 
